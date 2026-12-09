@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f1d">
+<title>VertexTrade — Demo Trading</title>
+<style>
+:root{--bg:#080f1d;--panel:#101b2d;--panel2:#142239;--line:#243550;--muted:#8fa3bd;--text:#edf4ff;--green:#27d69b;--red:#ff6b78;--blue:#5b9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0b1423;position:sticky;top:0;z-index:2}
+.brand{font-weight:850;letter-spacing:1.5px;font-size:19px}.brand span{color:var(--green)}.demo{font-size:11px;color:var(--green);border:1px solid #206b59;padding:6px 9px;border-radius:20px}
+main{max-width:1200px;margin:auto;padding:24px 18px 60px}.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.welcome h1{font-size:24px;margin:0 0 5px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}.label{color:var(--muted);font-size:12px}.balance{font-size:32px;font-weight:750;margin:9px 0}.positive{color:var(--green)}.negative{color:var(--red)}.stats{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap}.stats b{display:block;margin-top:5px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sectionhead h2{font-size:16px;margin:0}.pill{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:7px 10px;border-radius:9px;font-size:12px}
+.chartwrap{height:210px;position:relative}.chartwrap canvas{width:100%;height:100%}.marketlist{display:grid;gap:0}.stock{display:grid;grid-template-columns:1fr auto auto;gap:15px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.ticker{font-weight:750}.company{font-size:12px;color:var(--muted);margin-top:3px}.price{text-align:right;font-weight:650}.change{text-align:right;font-size:12px;min-width:70px}.actions{display:flex;gap:8px}.btn{border:0;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;background:var(--green);color:#062219}.btn.secondary{background:#243b5b;color:var(--text)}.btn.sell{background:#4a2532;color:#ffb2bb}.btn:disabled{opacity:.45;cursor:not-allowed}input{background:#0b1525;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);width:100%;outline:none}.search{max-width:220px}.tabs{display:flex;gap:8px;margin:18px 0}.tab{background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px 13px;border-radius:9px}.tab.active{background:#19314e;color:white;border-color:#35577e}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-weight:500}.empty{padding:22px;color:var(--muted);text-align:center}.notice{margin-top:16px;color:#a9bad0;font-size:11px;line-height:1.5}.modalback{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal{width:min(390px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.modal h3{margin:0 0 5px}.modal label{display:block;margin:15px 0 7px;color:var(--muted)}.modal .btn{width:100%;margin-top:15px}.close{float:right;background:none;border:0;color:var(--muted);font-size:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.welcome{align-items:flex-start;gap:12px}.welcome h1{font-size:21px}.balance{font-size:28px}.card{padding:15px}.stats{gap:18px}.search{max-width:145px}.stock{gap:8px}.actions .btn{padding:8px}}
+</style>
+</head>
+<body>
+<header><div class="brand">VERTEX<span>TRADE</span></div><div class="demo">● DEMO ACCOUNT</div></header>
+<main>
+ <div class="welcome"><div><h1>Market overview</h1><div class="muted">Welcome to your trading workspace.</div></div><div class="pill">US MARKET · SIMULATED</div></div>
+ <div class="grid">
+  <section class="card">
+   <div class="label">TOTAL ACCOUNT VALUE</div><div class="balance" id="accountValue">$10,000.00</div>
+   <div class="stats"><div><span class="label">Cash available</span><b id="cash">$10,000.00</b></div><div><span class="label">Today's P/L</span><b id="pl" class="positive">$0.00 (0.00%)</b></div><div><span class="label">Positions</span><b id="positions">0</b></div></div>
+  </section>
+  <section class="card"><div class="sectionhead"><h2>Market trend</h2><span class="pill">Illustrative</span></div><div class="chartwrap"><canvas id="chart"></canvas></div><div class="muted" style="font-size:11px">Sample chart data for interface preview — not live market prices.</div></section>
+ </div>
+ <div class="tabs"><button class="tab active" data-tab="market">Discover</button><button class="tab" data-tab="portfolio">Portfolio</button><button class="tab" data-tab="activity">Activity</button></div>
+ <section class="card" id="marketPanel">
+  <div class="sectionhead"><h2>Popular US stocks</h2><input class="search" id="search" placeholder="Search stocks…"></div><div class="marketlist" id="marketList"></div>
+ </section>
+ <section class="card" id="portfolioPanel" style="display:none"><div class="sectionhead"><h2>Your positions</h2></div><div id="portfolioList"></div></section>
+ <section class="card" id="activityPanel" style="display:none"><div class="sectionhead"><h2>Trade history</h2></div><div id="activityList" class="empty">No trades yet. Try a demo order from Discover.</div></section>
+ <p class="notice">VertexTrade is a demonstration interface only. All prices are fictional sample values, orders are simulated locally in this browser, and no real securities are bought or sold. This preview is not investment advice and is not connected to a broker or live exchange.</p>
+</main>
+<div class="modalback" id="modal"><div class="modal"><button class="close" id="close">×</button><h3 id="modalTitle">Buy stock</h3><div class="muted" id="modalSubtitle"></div><label>Quantity (whole shares)</label><input id="quantity" type="number" min="1" step="1" value="1"><div id="orderEstimate" class="muted" style="margin-top:10px"></div><button class="btn" id="confirm">Confirm demo order</button></div></div>
+<script>
+const stocks=[
+ {s:'AAPL',n:'Apple Inc.',p:193.42,c:1.24},{s:'MSFT',n:'Microsoft Corp.',p:425.22,c:.82},
+ {s:'NVDA',n:'NVIDIA Corp.',p:121.88,c:2.31},{s:'TSLA',n:'Tesla Inc.',p:177.48,c:-1.15},
+ {s:'AMZN',n:'Amazon.com Inc.',p:186.31,c:.56},{s:'GOOGL',n:'Alphabet Inc.',p:176.12,c:-.34},
+ {s:'META',n:'Meta Platforms',p:502.77,c:1.07},{s:'NFLX',n:'Netflix Inc.',p:642.15,c:.43}
+];
+let cash=10000, holdings={}, history=[], pending=null;
+const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+function total(){return cash+Object.entries(holdings).reduce((a,[s,q])=>a+q*stocks.find(x=>x.s===s).p,0)}
+function render(){
+ document.getElementById('cash').textContent=money(cash);document.getElementById('accountValue').textContent=money(total());
+ let invested=total()-cash;document.getElementById('pl').textContent=money(invested)+' (simulated)';document.getElementById('positions').textContent=Object.keys(holdings).filter(s=>holdings[s]>0).length;
+ const q=document.getElementById('search').value.toLowerCase();
+ document.getElementById('marketList').innerHTML=stocks.filter(x=>(x.s+x.n).toLowerCase().includes(q)).map(x=>`<div class="stock"><div><div class="ticker">${x.s}</div><div class="company">${x.n}</div></div><div><div class="price">${money(x.p)}</div><div class="change ${x.c>=0?'positive':'negative'}">${x.c>=0?'+':''}${x.c.toFixed(2)}%</div></div><div class="actions"><button class="btn" onclick="openOrder('${x.s}','buy')">Buy</button><button class="btn sell" onclick="openOrder('${x.s}','sell')">Sell</button></div></div>`).join('')||'<div class="empty">No matching stocks.</div>';
+ const owned=Object.entries(holdings).filter(([s,q])=>q>0);
+ document.getElementById('portfolioList').innerHTML=owned.length?`<table class="table"><tr><th>Stock</th><th>Shares</th><th>Market value</th></tr>${owned.map(([s,q])=>`<tr><td><b>${s}</b></td><td>${q}</td><td>${money(q*stocks.find(x=>x.s===s).p)}</td></tr>`).join('')}</table>`:'<div class="empty">You have no positions yet.</div>';
+ document.getElementById('activityList').innerHTML=history.length?`<table class="table"><tr><th>Action</th><th>Stock</th><th>Shares</th><th>Total</th></tr>${history.map(t=>`<tr><td class="${t.side==='BUY'?'positive':'negative'}">${t.side}</td><td>${t.s}</td><td>${t.q}</td><td>${money(t.total)}</td></tr>`).join('')}</table>`:'<div class="empty">No trades yet. Try a demo order from Discover.</div>';
+}
+window.openOrder=(s,side)=>{pending={s,side};const x=stocks.find(a=>a.s===s);document.getElementById('modalTitle').textContent=(side==='buy'?'Buy ':'Sell ')+s;document.getElementById('modalSubtitle').textContent=x.n+' · '+money(x.p)+' per share';document.getElementById('quantity').value=1;document.getElementById('modal').style.display='flex';estimate()};
+function estimate(){if(!pending)return;let q=Math.max(1,parseInt(document.getElementById('quantity').value)||1),x=stocks.find(a=>a.s===pending.s);document.getElementById('orderEstimate').textContent='Estimated order value: '+money(q*x.p)+(pending.side==='buy'?' · Cash after order: '+money(cash-q*x.p):' · Shares owned: '+(holdings[pending.s]||0));}
+document.getElementById('quantity').addEventListener('input',estimate);document.getElementById('close').onclick=()=>document.getElementById('modal').style.display='none';
+document.getElementById('confirm').onclick=()=>{let q=parseInt(document.getElementById('quantity').value),x=stocks.find(a=>a.s===pending.s),v=q*x.p;if(!Number.isInteger(q)||q<1)return alert('Enter a whole number of shares.');if(pending.side==='buy'){if(v>cash)return alert('Not enough virtual cash for this order.');cash-=v;holdings[x.s]=(holdings[x.s]||0)+q;}else{if(q>(holdings[x.s]||0))return alert('You do not own enough shares to sell.');cash+=v;holdings[x.s]-=q;}history.unshift({side:pending.side.toUpperCase(),s:x.s,q,total:v});document.getElementById('modal').style.display='none';render();};
+document.getElementById('search').addEventListener('input',render);
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['market','portfolio','activity'].forEach(t=>document.getElementById(t+'Panel').style.display=t===b.dataset.tab?'block':'none');});
+function draw(){const c=document.getElementById('chart'),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;let x=c.getContext('2d');x.scale(d,d);let w=r.width,h=r.height;x.strokeStyle='#22344d';x.lineWidth=1;for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,h*i/5);x.lineTo(w,h*i/5);x.stroke()}let vals=[35,42,38,51,47,58,54,66,61,72,69,83,77,91,86,102,98,115,109,128];x.beginPath();vals.forEach((v,i)=>{let px=i*w/(vals.length-1),py=h-v/140*h;if(i===0)x.moveTo(px,py);else x.lineTo(px,py)});x.strokeStyle='#27d69b';x.lineWidth=2.5;x.stroke();x.lineTo(w,h);x.lineTo(0,h);x.closePath();let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#27d69b33');g.addColorStop(1,'#27d69b00');x.fillStyle=g;x.fill()}
+window.addEventListener('resize',draw);render();draw();
+</script>
+</body></html>
